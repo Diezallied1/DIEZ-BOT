@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEO Bot Assistant - Complete Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2563eb 0%, #0a0f1f 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container { max-width: 1400px; margin: 0 auto; }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header-icon { font-size: 48px; }
+        header h1 { color: #2563eb; font-size: 32px; margin-bottom: 5px; }
+        header p { color: #666; font-size: 14px; }
+
+        .nav-tabs { display: flex; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: 2px solid white;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        .tab-btn:hover { background: white; color: #2563eb; }
+        .tab-btn.active { background: white; color: #2563eb; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: slideIn 0.3s ease-in-out; }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2); }
+        .card h3 { color: #2563eb; font-size: 18px; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        .card-icon { font-size: 24px; }
+
+        .metric { margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #eee; }
+        .metric:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+        .metric-label { color: #999; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .metric-value { color: #333; font-size: 28px; font-weight: bold; }
+        .metric-trend { color: #27ae60; font-size: 12px; margin-top: 5px; }
+
+        .input-group { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+
+        input[type="text"], input[type="email"], select, textarea {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+        input[type="text"]:focus, input[type="email"]:focus, select:focus, textarea:focus {
+            outline: none; border-color: #2563eb;
+        }
+        textarea { resize: vertical; min-height: 160px; line-height: 1.5; }
+
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #2563eb 0%, #0a0f1f 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-size: 14px;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(37, 99, 235, 0.4); }
+        button:active { transform: translateY(0); }
+        button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .btn-ghost {
+            background: #f5f5f5; color: #2563eb;
+        }
+        .btn-ghost:hover { box-shadow: 0 5px 15px rgba(0,0,0,0.12); }
+
+        .chart-container { position: relative; height: 400px; margin-bottom: 20px; }
+
+        .list-item {
+            padding: 12px; background: #f9f9f9; border-left: 4px solid #2563eb;
+            margin-bottom: 10px; border-radius: 4px;
+        }
+        .list-item strong { color: #333; }
+        .list-item small { color: #999; display: block; margin-top: 5px; }
+
+        .progress-bar { background: #e0e0e0; height: 8px; border-radius: 4px; overflow: hidden; margin: 10px 0; }
+        .progress-fill { background: linear-gradient(90deg, #2563eb 0%, #0a0f1f 100%); height: 100%; border-radius: 4px; transition: width 0.3s; }
+
+        .alert { padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid; }
+        .alert-info { background: #e3f2fd; border-color: #2196f3; color: #1976d2; }
+        .alert-warning { background: #fff3e0; border-color: #ff9800; color: #e65100; }
+        .alert-success { background: #e8f5e9; border-color: #4caf50; color: #2e7d32; }
+        .alert-danger { background: #ffebee; border-color: #f44336; color: #c62828; }
+
+        .badge { display: inline-block; padding: 4px 12px; background: #2563eb; color: white; border-radius: 20px; font-size: 12px; margin-right: 5px; }
+        .badge-success { background: #4caf50; }
+        .badge-warning { background: #ff9800; }
+        .badge-danger { background: #f44336; }
+        .badge-muted { background: #9e9e9e; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th { background: #f5f5f5; padding: 12px; text-align: left; font-weight: 600; color: #2563eb; border-bottom: 2px solid #e0e0e0; }
+        td { padding: 12px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+        tr:hover { background: #f9f9f9; }
+
+        .full-width { grid-column: 1 / -1; }
+        .text-center { text-align: center; }
+
+        .chat-box { background: #f9f9f9; padding: 20px; border-radius: 8px; margin-top: 15px; max-height: 420px; overflow-y: auto; }
+        .chat-message { margin-bottom: 15px; padding: 12px 14px; border-radius: 8px; animation: slideIn 0.3s ease-in-out; line-height: 1.5; white-space: pre-wrap; }
+        .chat-message.user { background: #2563eb; color: white; margin-left: 40px; }
+        .chat-message.bot { background: white; color: #333; margin-right: 40px; border: 1px solid #e0e0e0; }
+        .chat-message.bot.thinking { color: #999; font-style: italic; }
+
+        .score-circle {
+            width: 150px; height: 150px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto; font-size: 36px; font-weight: bold; color: #2563eb;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            background: conic-gradient(#2563eb 0%, #2563eb 75%, #e0e0e0 75%, #e0e0e0 100%);
+        }
+        .score-circle .inner {
+            width: 118px; height: 118px; border-radius: 50%; background: #fff;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        /* ===== Audit-specific ===== */
+        .seg { display: inline-flex; background: #eee; border-radius: 8px; padding: 4px; gap: 4px; margin-bottom: 15px; }
+        .seg button { background: transparent; color: #2563eb; box-shadow: none; padding: 8px 18px; }
+        .seg button.active { background: white; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+
+        .audit-summary { display: grid; grid-template-columns: 150px 1fr; gap: 24px; align-items: center; margin-bottom: 20px; }
+        @media (max-width: 600px) { .audit-summary { grid-template-columns: 1fr; } }
+        .count-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+        .count-pill { flex: 1; min-width: 110px; text-align: center; padding: 14px; border-radius: 10px; color: white; }
+        .count-pill .n { font-size: 28px; font-weight: bold; display: block; }
+        .count-pill .l { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; opacity: .95; }
+        .pill-critical { background: #f44336; }
+        .pill-warning { background: #ff9800; }
+        .pill-passed { background: #4caf50; }
+
+        .issue {
+            border: 1px solid #e8e8e8; border-left-width: 5px; border-radius: 8px;
+            padding: 16px; margin-bottom: 12px; background: #fff;
+        }
+        .issue.critical { border-left-color: #f44336; }
+        .issue.warning { border-left-color: #ff9800; }
+        .issue.passed { border-left-color: #4caf50; }
+        .issue-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+        .issue-cat { font-weight: 700; color: #333; font-size: 15px; }
+        .issue p { font-size: 14px; line-height: 1.55; margin: 4px 0; }
+        .issue .label { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: #999; font-weight: 700; }
+        .issue .fix { background: #eef4ff; border-radius: 6px; padding: 10px 12px; margin-top: 8px; }
+        .issue .fix code, .codeblock {
+            font-family: 'SF Mono', Consolas, Monaco, monospace; font-size: 12.5px;
+            background: #0f1830; color: #dbeafe; padding: 2px 6px; border-radius: 4px;
+        }
+        .codeblock { display: block; padding: 12px; margin-top: 8px; white-space: pre-wrap; word-break: break-word; line-height: 1.5; }
+
+        .spinner {
+            width: 22px; height: 22px; border: 3px solid #e0e0e0; border-top-color: #2563eb;
+            border-radius: 50%; animation: spin 0.8s linear infinite; display: inline-block; vertical-align: middle;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .hint { font-size: 12px; color: #999; margin-top: -8px; margin-bottom: 14px; }
+
+        .feature-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .feature-pills span { background: #e8f0fe; color: #2563eb; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+
+        /* ===== Topic cluster map ===== */
+        .cluster-map {
+            position: relative; width: 100%; height: 480px; margin: 12px 0 4px;
+            background: radial-gradient(circle at center, #f4f8ff 0%, #ffffff 70%);
+            border: 1px solid #e8eef9; border-radius: 14px; overflow: hidden;
+        }
+        .cluster-lines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+        .cnode {
+            position: absolute; transform: translate(-50%, -50%); z-index: 2;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; border-radius: 50%; padding: 6px; cursor: default;
+            box-shadow: 0 4px 12px rgba(10,15,31,0.12); transition: transform 0.15s;
+        }
+        .cnode:hover { transform: translate(-50%, -50%) scale(1.06); z-index: 3; }
+        .cnode-title { font-size: 11px; font-weight: 700; line-height: 1.15; padding: 0 4px; word-break: break-word; }
+        .cnode-label { font-size: 9px; letter-spacing: 1px; opacity: 0.85; }
+        .cnode-score { font-size: 18px; font-weight: 800; line-height: 1; }
+        .cnode.pillar {
+            width: 132px; height: 132px;
+            background: linear-gradient(135deg, #2563eb 0%, #0a0f1f 100%); color: #fff;
+            box-shadow: 0 8px 24px rgba(37,99,235,0.4);
+        }
+        .cnode.hi  { width: 112px; height: 112px; background: #2563eb; color: #fff; }
+        .cnode.mid { width: 96px;  height: 96px;  background: #bcd2fb; color: #0a0f1f; }
+        .cnode.lo  { width: 80px;  height: 80px;  background: #eef2f9; color: #475569; border: 1px solid #dbe4f3; }
+        .cnode.hi .cnode-score { color: #fff; }
+        .cnode.mid .cnode-score, .cnode.lo .cnode-score { color: #2563eb; }
+        @media (max-width: 600px) {
+            .cluster-map { height: 380px; }
+            .cnode.pillar { width: 104px; height: 104px; }
+            .cnode.hi { width: 88px; height: 88px; }
+            .cnode.mid { width: 76px; height: 76px; }
+            .cnode.lo { width: 66px; height: 66px; }
+            .cnode-title { font-size: 9.5px; }
+        }
+
+        @media (max-width: 768px) {
+            header { flex-direction: column; text-align: center; }
+            .grid { grid-template-columns: 1fr; }
+            .nav-tabs { flex-direction: column; }
+            .chart-container { height: 300px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-icon">🤖</div>
+            <div>
+                <h1>SEO Bot Assistant <span style="font-size:13px; vertical-align:middle; background:#e8f0fe; color:#2563eb; padding:4px 12px; border-radius:20px; font-weight:600;">Live Demo</span></h1>
+                <p>Build your SEO strategy, turn it into content, and ship optimized pages</p>
+            </div>
+        </header>
+
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('strategy', this)">🎯 SEO Strategy</button>
+            <button class="tab-btn" onclick="switchTab('clusters', this)">🗺️ Topic Clusters</button>
+            <button class="tab-btn" onclick="switchTab('brief', this)">📝 Content Brief</button>
+            <button class="tab-btn" onclick="switchTab('audit', this)">🩺 SEO Audit Bot</button>
+            <button class="tab-btn" onclick="switchTab('dashboard', this)">📊 Dashboard</button>
+            <button class="tab-btn" onclick="switchTab('onpage', this)">📄 On-Page SEO</button>
+            <button class="tab-btn" onclick="switchTab('backlinks', this)">🔗 Backlinks</button>
+            <button class="tab-btn" onclick="switchTab('chat', this)">💬 AI Assistant</button>
+        </div>
+
+        <!-- ===================== SEO STRATEGY TAB ===================== -->
+        <div id="strategy" class="tab-content active">
+            <div class="grid">
+                <div class="card full-width">
+                    <h3><span class="card-icon">🎯</span> SEO Strategy Builder</h3>
+                    <p style="color:#666; font-size:14px; margin-bottom:14px;">
+                        Describe your business and goal. The bot builds a focused strategy: content pillars to own,
+                        a prioritized roadmap (quick wins first), and the KPIs to track — so you know exactly what to
+                        do and in what order.
+                    </p>
+
+                    <div class="input-group">
+                        <input type="text" id="bizName" placeholder="Business / website — e.g. CebuTrailRunners.com, a trail-running gear shop">
+                    </div>
+                    <div class="input-group">
+                        <input type="text" id="bizAudience" placeholder="Audience & location — e.g. beginner runners in the Philippines">
+                        <select id="bizGoal">
+                            <option value="organic traffic">Goal: Grow organic traffic</option>
+                            <option value="lead generation">Goal: Generate leads</option>
+                            <option value="online sales">Goal: Drive sales</option>
+                            <option value="brand awareness">Goal: Build awareness</option>
+                            <option value="local visibility">Goal: Local visibility</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <input type="text" id="bizTopic" placeholder="Main topic / seed keyword — e.g. trail running shoes">
+                        <input type="text" id="bizCompetitors" placeholder="Competitors (optional) — comma separated">
+                        <button id="strategyBtn" onclick="runStrategy()">🎯 Build my strategy</button>
+                    </div>
+                    <p class="hint">Tip: the more specific your audience and topic, the sharper the strategy.</p>
+                </div>
+
+                <div id="strategyOutput" class="card full-width" style="display:none;"></div>
+            </div>
+        </div>
+
+        <!-- ===================== TOPIC CLUSTERS TAB ===================== -->
+        <div id="clusters" class="tab-content">
+            <div class="grid">
+                <div class="card full-width">
+                    <h3><span class="card-icon">🗺️</span> Topic Cluster Map <span style="font-size:12px; font-weight:600; color:#2563eb; background:#e8f0fe; padding:4px 10px; border-radius:20px;">topical authority engine</span></h3>
+                    <p style="color:#666; font-size:14px; margin-bottom:14px;">
+                        This is what a senior SEO actually works from. Give a seed topic and the bot designs a
+                        <strong>pillar page + supporting cluster</strong>, labels each by search intent, and scores every
+                        article with <strong>ICE</strong> (Impact · Confidence · Ease) so you build in priority order.
+                        The map doubles as your internal-linking plan.
+                    </p>
+
+                    <div class="input-group">
+                        <input type="text" id="clusterTopic" placeholder="Seed topic / niche — e.g. trail running shoes">
+                        <input type="text" id="clusterAudience" placeholder="Audience (optional) — e.g. beginners in PH">
+                        <button id="clusterBtn" onclick="runClusters()">🗺️ Build cluster map</button>
+                    </div>
+                    <p class="hint">ICE score = Impact × Confidence × Ease (each 1–10, so up to 1000). Higher = build it first.</p>
+                </div>
+
+                <div id="clusterOutput" class="card full-width" style="display:none;"></div>
+            </div>
+        </div>
+
+        <!-- ===================== CONTENT BRIEF TAB ===================== -->
+        <div id="brief" class="tab-content">
+            <div class="grid">
+                <div class="card full-width">
+                    <h3><span class="card-icon">📝</span> Content Brief Generator</h3>
+                    <p style="color:#666; font-size:14px; margin-bottom:14px;">
+                        Turn a target keyword into a ready-to-write brief: search intent, title options, a full
+                        heading outline, the entities and questions to cover, suggested internal links, and a meta
+                        description. This is where strategy becomes a page you can publish.
+                    </p>
+
+                    <div class="input-group">
+                        <input type="text" id="briefKeyword" placeholder="Target keyword — e.g. how to choose trail running shoes">
+                    </div>
+                    <div class="input-group">
+                        <input type="text" id="briefAudience" placeholder="Audience (optional) — e.g. first-time trail runners">
+                        <button id="briefBtn" onclick="runBrief()">📝 Generate content brief</button>
+                    </div>
+                </div>
+
+                <div id="briefOutput" class="card full-width" style="display:none;"></div>
+            </div>
+        </div>
+
+        <!-- ===================== SEO AUDIT BOT TAB ===================== -->
+        <div id="audit" class="tab-content">
+            <div class="grid">
+                <div class="card full-width">
+                    <h3><span class="card-icon">🩺</span> Automated SEO Audit</h3>
+                    <p style="color:#666; font-size:14px; margin-bottom:14px;">
+                        Drop in a page and the bot returns a full report: every error it finds, why it hurts your
+                        rankings, and the exact fix (with code where it applies). Pasting the page's HTML source gives
+                        the most accurate audit because the bot reads the real markup.
+                    </p>
+
+                    <div class="seg">
+                        <button id="modeHtml" class="active" onclick="setMode('html', this)">Paste HTML</button>
+                        <button id="modeUrl" onclick="setMode('url', this)">Enter URL</button>
+                    </div>
+
+                    <div id="htmlInputWrap">
+                        <textarea id="htmlInput" placeholder="Paste your page's full HTML source here (View Source → select all → copy)..."></textarea>
+                        <p class="hint">Tip: in your browser, right-click the page → “View Page Source”, copy everything, and paste it here.</p>
+                    </div>
+
+                    <div id="urlInputWrap" style="display:none;">
+                        <div class="input-group">
+                            <input type="text" id="urlInput" placeholder="https://example.com/your-page">
+                        </div>
+                        <p class="hint">URL mode uses web research + best-practice checks. For a precise technical audit, prefer “Paste HTML”.</p>
+                    </div>
+
+                    <div class="input-group">
+                        <input type="text" id="focusKeyword" placeholder="Target keyword (optional) — e.g. best running shoes">
+                        <button id="auditBtn" onclick="runAudit()">⚡ Generate SEO Report</button>
+                        <button id="optimizeBtn" onclick="runFullOptimize()">✨ Fully optimize page</button>
+                        <button id="fixBtn" class="btn-ghost" onclick="runHeadingFix()">🔧 Auto-fix headings</button>
+                        <button class="btn-ghost" onclick="loadSample()">Load sample page</button>
+                    </div>
+
+                    <div class="feature-pills">
+                        <span>Title &amp; Meta</span><span>Headings</span><span>Alt text</span>
+                        <span>Canonical</span><span>Open Graph</span><span>Schema.org</span>
+                        <span>Robots</span><span>Internal links</span><span>Mobile</span><span>Content depth</span>
+                    </div>
+
+                    <details style="margin-top:16px;">
+                        <summary style="cursor:pointer; color:#2563eb; font-weight:600; font-size:13px;">How it works &amp; what it can't do</summary>
+                        <div style="font-size:13px; color:#666; line-height:1.6; margin-top:10px;">
+                            <strong>Generate SEO Report</strong> audits the page and lists every issue with its fix.
+                            <strong>Auto-fix headings</strong> rebuilds your H1–H6 structure.
+                            <strong>Fully optimize page</strong> applies every on-page fix at once and returns ready-to-use HTML.
+                            <br><br>
+                            The bot reads your real markup, so on-page factors are analyzed accurately. It can't measure
+                            live page speed / Core Web Vitals, verify real backlinks, or pull true keyword search volumes
+                            from the browser — those need a crawler or APIs (PageSpeed Insights, DataForSEO/SEMrush) added
+                            server-side. The AI features activate when the app is connected to an AI key.
+                        </div>
+                    </details>
+                </div>
+
+                <div id="auditOutput" class="card full-width" style="display:none;">
+                    <!-- report injected here -->
+                </div>
+
+                <div id="optimizeOutput" class="card full-width" style="display:none;">
+                    <!-- full optimize result injected here -->
+                </div>
+
+                <div id="fixOutput" class="card full-width" style="display:none;">
+                    <!-- heading fix injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== DASHBOARD TAB ===================== -->
+        <div id="dashboard" class="tab-content">
+            <div class="grid">
+                <div class="card full-width" style="padding:14px 18px;">
+                    <div class="alert alert-info" style="margin:0;">📊 <strong>Sample data.</strong> These figures are illustrative placeholders, not measurements of your site. Connect Google Search Console / Analytics plus an SEO data API (PageSpeed Insights, DataForSEO, or SEMrush) to populate real numbers. The <strong>🩺 SEO Audit Bot</strong> tab analyzes your actual page.</div>
+                </div>
+                <div class="card">
+                    <h3><span class="card-icon">📈</span> SEO Score</h3>
+                    <div class="score-circle"><div class="inner">75</div></div>
+                    <div style="text-align: center; margin-top: 15px;">
+                        <p style="color: #666; margin: 5px 0;">Good Performance</p>
+                        <div class="progress-bar"><div class="progress-fill" style="width: 75%;"></div></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3><span class="card-icon">👁️</span> Traffic Metrics</h3>
+                    <div class="metric">
+                        <div class="metric-label">Monthly Visits</div>
+                        <div class="metric-value">24,580</div>
+                        <div class="metric-trend">↑ 15% from last month</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Avg. Session Duration</div>
+                        <div class="metric-value">3m 42s</div>
+                        <div class="metric-trend">↑ 8% improvement</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3><span class="card-icon">🔑</span> Keywords Ranking</h3>
+                    <div class="metric">
+                        <div class="metric-label">Top 10 Rankings</div>
+                        <div class="metric-value">18</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Top 1 Rankings</div>
+                        <div class="metric-value">5</div>
+                        <div class="metric-trend">↑ 2 new positions</div>
+                    </div>
+                </div>
+
+                <div class="card full-width">
+                    <h3><span class="card-icon">📊</span> Traffic Trend</h3>
+                    <div class="chart-container"><canvas id="trendChart"></canvas></div>
+                </div>
+
+                <div class="card">
+                    <h3><span class="card-icon">🎯</span> Quick Wins</h3>
+                    <div class="list-item"><strong>Meta Descriptions</strong><small>💡 Optimize 12 pages missing meta descriptions</small></div>
+                    <div class="list-item"><strong>Internal Links</strong><small>💡 Add 8 more internal links to boost authority</small></div>
+                    <div class="list-item"><strong>Page Speed</strong><small>💡 Reduce load time by 1.2 seconds on homepage</small></div>
+                </div>
+
+                <div class="card">
+                    <h3><span class="card-icon">⚠️</span> Issues Found</h3>
+                    <div class="alert alert-warning"><strong>3 Broken Links</strong> - Fix internal broken links</div>
+                    <div class="alert alert-info"><strong>2 Duplicate Pages</strong> - Consolidate duplicate content</div>
+                    <div class="alert alert-success"><strong>Mobile Friendly</strong> - Passed mobile compatibility test</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== ON-PAGE SEO TAB ===================== -->
+        <div id="onpage" class="tab-content">
+            <div class="grid">
+                <div class="card full-width">
+                    <h3><span class="card-icon">📄</span> Page URL</h3>
+                    <div class="input-group">
+                        <input type="text" placeholder="https://example.com/page" id="pageUrl">
+                        <button onclick="analyzeOnPage()">Analyze</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Title Tag</h3>
+                    <div class="list-item"><strong>Current:</strong> "Best SEO Tools for 2026: Top Free & Paid Options Ranked"
+                        <div style="margin-top:10px;"><span class="badge badge-success">✓ Good</span><small style="color:#666; display:block; margin-top:8px;">Length: 55 characters (Optimal: 50-60)</small></div></div>
+                </div>
+
+                <div class="card">
+                    <h3>Meta Description</h3>
+                    <div class="list-item"><strong>Current:</strong> "Discover the top SEO tools to boost your website rankings..."
+                        <div style="margin-top:10px;"><span class="badge badge-success">✓ Good</span><small style="color:#666; display:block; margin-top:8px;">Length: 155 characters (Optimal: 140-160)</small></div></div>
+                </div>
+
+                <div class="card">
+                    <h3>H1 Tag</h3>
+                    <div class="list-item"><strong>Current:</strong> "Best SEO Tools for 2026"
+                        <div style="margin-top:10px;"><span class="badge badge-success">✓ Good</span><small style="color:#666; display:block; margin-top:8px;">Unique and descriptive</small></div></div>
+                </div>
+
+                <div class="card full-width">
+                    <h3>On-Page Checklist</h3>
+                    <table>
+                        <thead><tr><th>Element</th><th>Status</th><th>Details</th></tr></thead>
+                        <tbody>
+                            <tr><td>URL Structure</td><td><span class="badge badge-success">✓</span></td><td>URL is clean and descriptive</td></tr>
+                            <tr><td>Keyword Placement</td><td><span class="badge badge-success">✓</span></td><td>Primary keyword appears in H1, title, and first paragraph</td></tr>
+                            <tr><td>Heading Hierarchy</td><td><span class="badge badge-success">✓</span></td><td>Single H1, logical H2/H3 nesting</td></tr>
+                            <tr><td>Internal Links</td><td><span class="badge badge-warning">⚠</span></td><td>Add 3 more internal links to related content</td></tr>
+                            <tr><td>Image Alt Text</td><td><span class="badge badge-success">✓</span></td><td>All images have descriptive alt text</td></tr>
+                            <tr><td>Canonical Tag</td><td><span class="badge badge-success">✓</span></td><td>Self-referencing canonical present</td></tr>
+                            <tr><td>Open Graph Tags</td><td><span class="badge badge-warning">⚠</span></td><td>Missing og:image for social sharing</td></tr>
+                            <tr><td>Word Count</td><td><span class="badge badge-success">✓</span></td><td>2,450 words (Good for SEO)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== BACKLINKS TAB ===================== -->
+        <div id="backlinks" class="tab-content">
+            <div class="grid">
+                <div class="card full-width" style="padding:14px 18px;"><div class="alert alert-info" style="margin:0;">📊 <strong>Sample data</strong> — illustrative placeholders. Connect a live SEO data API to show your real numbers. The <strong>🩺 SEO Audit Bot</strong> tab works on your actual page.</div></div>
+                <div class="card">
+                    <h3>Backlink Overview</h3>
+                    <div class="metric"><div class="metric-label">Total Backlinks</div><div class="metric-value">1,245</div></div>
+                    <div class="metric"><div class="metric-label">Referring Domains</div><div class="metric-value">487</div><div class="metric-trend">↑ 23 new domains</div></div>
+                    <div class="metric"><div class="metric-label">Domain Authority</div><div class="metric-value">42</div></div>
+                </div>
+
+                <div class="card">
+                    <h3>Link Quality</h3>
+                    <div class="metric"><div class="metric-label">High-Quality Links</div><div class="metric-value">892</div><small style="color:#999;">DA &gt; 30</small></div>
+                    <div class="metric"><div class="metric-label">Medium-Quality Links</div><div class="metric-value">234</div><small style="color:#999;">DA 20-30</small></div>
+                    <div class="metric"><div class="metric-label">Low-Quality Links</div><div class="metric-value">119</div><span class="badge badge-warning">Review</span></div>
+                </div>
+
+                <div class="card">
+                    <h3>Anchor Text</h3>
+                    <div class="metric" style="margin-bottom:8px; padding-bottom:8px;"><div style="font-size:12px; color:#999; margin-bottom:5px;">Generic (38%)</div><div class="progress-bar"><div class="progress-fill" style="width:38%;"></div></div></div>
+                    <div class="metric" style="margin-bottom:8px; padding-bottom:8px;"><div style="font-size:12px; color:#999; margin-bottom:5px;">Branded (34%)</div><div class="progress-bar"><div class="progress-fill" style="width:34%; background:#4caf50;"></div></div></div>
+                    <div class="metric" style="padding-bottom:0;"><div style="font-size:12px; color:#999; margin-bottom:5px;">Exact Match (28%)</div><div class="progress-bar"><div class="progress-fill" style="width:28%; background:#ff9800;"></div></div></div>
+                </div>
+
+                <div class="card full-width">
+                    <h3>Top Referring Domains</h3>
+                    <table>
+                        <thead><tr><th>Domain</th><th>Links</th><th>DA</th><th>Type</th></tr></thead>
+                        <tbody>
+                            <tr><td>techcrunch.com</td><td>12</td><td>97</td><td><span class="badge badge-success">Dofollow</span></td></tr>
+                            <tr><td>forbes.com</td><td>8</td><td>96</td><td><span class="badge badge-success">Dofollow</span></td></tr>
+                            <tr><td>medium.com</td><td>5</td><td>93</td><td><span class="badge badge-success">Dofollow</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================== AI CHAT ASSISTANT TAB ===================== -->
+        <div id="chat" class="tab-content">
+            <div class="grid">
+                <div class="card full-width">
+                    <h3><span class="card-icon">💬</span> AI SEO Assistant</h3>
+                    <p style="color:#666; margin-bottom:15px; font-size:14px;">Ask any SEO question and get real, specific advice.</p>
+
+                    <div class="chat-box" id="chatBox">
+                        <div class="chat-message bot">👋 Hi! I'm your SEO Assistant. Ask me about keyword research, on-page optimization, technical SEO, content strategy, or backlinks.</div>
+                    </div>
+
+                    <div class="input-group" style="margin-top:15px;">
+                        <input type="text" placeholder="Ask me about SEO..." id="chatInput" onkeypress="if(event.key==='Enter') sendChat()">
+                        <button onclick="sendChat()">Send</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Quick Questions</h3>
+                    <div style="display:grid; gap:10px;">
+                        <button class="btn-ghost" style="text-align:left;" onclick="askQuestion('How do I improve my SEO score?')">How do I improve my SEO score?</button>
+                        <button class="btn-ghost" style="text-align:left;" onclick="askQuestion('What are the best keywords for a small bakery website?')">Best keywords for my niche?</button>
+                        <button class="btn-ghost" style="text-align:left;" onclick="askQuestion('How to build high-quality backlinks?')">How to build high-quality backlinks?</button>
+                        <button class="btn-ghost" style="text-align:left;" onclick="askQuestion('What is the best content length for SEO?')">Best content length for SEO?</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer style="text-align:center; color:rgba(255,255,255,0.85); font-size:13px; padding:24px 0 8px;">
+            🤖 SEO Bot Assistant · Automated auditing, heading repair &amp; full on-page optimization
+        </footer>
+    </div>
+
+    <script>
+        /* ============ Tab switching (fixed: pass the clicked button) ============ */
+        function switchTab(tabName, btn) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            if (btn) btn.classList.add('active');
+            // Charts created inside hidden tabs need a resize when first revealed
+            setTimeout(() => {
+                if (tabName === 'dashboard' && trendChartInstance) trendChartInstance.resize();
+            }, 60);
+        }
+
+        /* ============ Anthropic API helper ============ */
+        // To make the AI features work on a LIVE site (GitHub Pages, etc.), paste your
+        // serverless proxy URL below (see the Cloudflare Worker in anthropic-proxy.js).
+        // Leave it "" to run inside Claude. NEVER put your API key in this file.
+        const PROXY_URL = "";
+
+        async function callClaude(messages, useSearch) {
+            const body = { model: "claude-sonnet-4-6", max_tokens: 1000, messages };
+            if (useSearch) body.tools = [{ type: "web_search_20250305", name: "web_search" }];
+            const endpoint = PROXY_URL || "https://api.anthropic.com/v1/messages";
+            // With your own proxy (Apps Script / Worker), send a "simple" request
+            // (text/plain) so the browser skips the CORS preflight that Apps Script
+            // cannot answer. The proxy still talks JSON to Anthropic server-side.
+            const headers = PROXY_URL
+                ? { "Content-Type": "text/plain;charset=utf-8" }
+                : { "Content-Type": "application/json" };
+            const res = await fetch(endpoint, {
+                method: "POST",
+                headers,
+                body: JSON.stringify(body)
+            });
+            if (!res.ok) throw new Error("Request failed (" + res.status + ")");
+            const data = await res.json();
+            return (data.content || []).filter(b => b.type === "text").map(b => b.text).join("\n").trim();
+        }
+
+        /* ============ SEO Strategy Builder ============ */
+        async function runStrategy() {
+            const btn = document.getElementById('strategyBtn');
+            const out = document.getElementById('strategyOutput');
+            const biz = document.getElementById('bizName').value.trim();
+            const audience = document.getElementById('bizAudience').value.trim();
+            const goal = document.getElementById('bizGoal').value;
+            const topic = document.getElementById('bizTopic').value.trim();
+            const competitors = document.getElementById('bizCompetitors').value.trim();
+
+            if (!biz && !topic) { alert('Tell me at least your business or your main topic to build a strategy.'); return; }
+
+            btn.disabled = true;
+            out.style.display = 'block';
+            out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            out.innerHTML = '<div style="text-align:center; padding:30px;"><span class="spinner"></span><p style="color:#999; margin-top:12px;">Building your SEO strategy…</p></div>';
+
+            const instruction =
+`You are a senior SEO strategist. Build a focused, prioritized SEO strategy.
+Business/site: ${biz || '(not given)'}
+Audience & location: ${audience || '(not given)'}
+Primary goal: ${goal}
+Main topic / seed keyword: ${topic || '(infer from business)'}
+Competitors: ${competitors || '(none given)'}
+
+Return ONLY a JSON object (no markdown, no backticks):
+{
+ "positioning": "<one-sentence strategic angle to win in search>",
+ "pillars": [
+   {"title":"<content pillar / topic cluster>","why":"<why it fits the goal, one line>","keywords":["<kw>","<kw>","<kw>"]}
+ ],
+ "roadmap": {
+   "quick_wins": [{"action":"<do this now>","impact":"high|medium","effort":"low|medium|high"}],
+   "short_term": [{"action":"<next 1-3 months>","impact":"high|medium","effort":"low|medium|high"}],
+   "long_term": [{"action":"<3-12 months>","impact":"high|medium","effort":"low|medium|high"}]
+ },
+ "kpis": ["<metric to track>","<metric>","<metric>","<metric>"]
+}
+Give exactly 3 pillars (3 keywords each), 2-3 actions per roadmap phase, and 4 KPIs. Be specific to this business and goal. Keep every field to one short line.`;
+
+            try {
+                const raw = await callClaude([{ role: "user", content: instruction }]);
+                renderStrategy(extractJson(raw));
+            } catch (e) {
+                out.innerHTML = '<div class="alert alert-danger"><strong>Could not build the strategy.</strong> ' +
+                    (e && e.message ? e.message : '') +
+                    '<br><br>🔒 This is a live demo. The AI tools switch on when the app is connected to an AI key — the full version generates a complete result right here.</div>';
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function impactBadge(v) {
+            const t = (v || '').toLowerCase();
+            if (t === 'high') return '<span class="badge badge-success">high impact</span>';
+            if (t === 'medium') return '<span class="badge badge-warning">medium impact</span>';
+            return '<span class="badge badge-muted">' + esc(v || 'impact') + '</span>';
+        }
+        function effortBadge(v) {
+            const t = (v || '').toLowerCase();
+            if (t === 'low') return '<span class="badge badge-success">low effort</span>';
+            if (t === 'high') return '<span class="badge badge-danger">high effort</span>';
+            return '<span class="badge badge-warning">' + esc(v || 'medium') + ' effort</span>';
+        }
+
+        function phaseBlock(title, emoji, items) {
+            const arr = Array.isArray(items) ? items : [];
+            const rows = arr.map(a => `<div class="list-item">
+                <strong>${esc(a.action || '')}</strong>
+                <div style="margin-top:8px;">${impactBadge(a.impact)} ${effortBadge(a.effort)}</div>
+            </div>`).join('');
+            return `<div class="card" style="box-shadow:none; border:1px solid #e8e8e8;">
+                <h3>${emoji} ${title}</h3>${rows || '<p style="color:#999;">—</p>'}
+            </div>`;
+        }
+
+        function renderStrategy(s) {
+            const out = document.getElementById('strategyOutput');
+            const pillars = Array.isArray(s.pillars) ? s.pillars : [];
+            const kpis = Array.isArray(s.kpis) ? s.kpis : [];
+
+            const pillarsHtml = pillars.map((p, i) => `
+                <div class="card" style="box-shadow:none; border:1px solid #e8e8e8;">
+                    <h3>📚 Pillar ${i + 1}: ${esc(p.title)}</h3>
+                    <p style="font-size:14px; color:#555; line-height:1.5;">${esc(p.why)}</p>
+                    <div class="feature-pills" style="margin-top:10px;">
+                        ${(p.keywords || []).map(k => '<span>' + esc(k) + '</span>').join('')}
+                    </div>
+                    <button class="btn-ghost" style="margin-top:12px;" onclick="briefFromKeyword('${escAttr((p.keywords || [])[0] || p.title)}')">📝 Brief this →</button>
+                </div>`).join('');
+
+            const rm = s.roadmap || {};
+            out.innerHTML = `
+                <h3><span class="card-icon">🎯</span> Your SEO Strategy</h3>
+                <div class="alert alert-info" style="font-size:15px;"><strong>Positioning:</strong> ${esc(s.positioning || '')}</div>
+
+                <p class="label" style="margin-top:18px;">Content pillars to own</p>
+                <div class="grid" style="margin:10px 0 0;">${pillarsHtml || '<p style="color:#999;">—</p>'}</div>
+
+                <p class="label" style="margin-top:20px;">Prioritized roadmap</p>
+                <div class="grid" style="margin:10px 0 0;">
+                    ${phaseBlock('Quick wins', '⚡', rm.quick_wins)}
+                    ${phaseBlock('Short term (1–3 mo)', '📈', rm.short_term)}
+                    ${phaseBlock('Long term (3–12 mo)', '🌱', rm.long_term)}
+                </div>
+
+                <p class="label" style="margin-top:20px;">KPIs to track</p>
+                <div class="feature-pills" style="margin-top:10px;">
+                    ${kpis.map(k => '<span>📊 ' + esc(k) + '</span>').join('') || '<span>—</span>'}
+                </div>`;
+        }
+
+        function escAttr(s) { return String(s == null ? '' : s).replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+
+        function briefFromKeyword(kw) {
+            const btns = [...document.querySelectorAll('.nav-tabs .tab-btn')];
+            const target = btns.find(b => /switchTab\('brief'/.test(b.getAttribute('onclick') || ''));
+            switchTab('brief', target);
+            document.getElementById('briefKeyword').value = kw;
+            runBrief();
+        }
+
+        /* ============ Topic Cluster Map (topical authority + ICE) ============ */
+        async function runClusters() {
+            const btn = document.getElementById('clusterBtn');
+            const out = document.getElementById('clusterOutput');
+            const topic = document.getElementById('clusterTopic').value.trim();
+            const audience = document.getElementById('clusterAudience').value.trim();
+            if (!topic) { alert('Enter a seed topic to map.'); return; }
+
+            btn.disabled = true;
+            out.style.display = 'block';
+            out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            out.innerHTML = '<div style="text-align:center; padding:30px;"><span class="spinner"></span><p style="color:#999; margin-top:12px;">Designing the topical authority map…</p></div>';
+
+            const instruction =
+`You are a senior SEO strategist building a topical authority map for the seed topic.
+Seed topic: "${topic}"
+Audience: ${audience || '(general)'}
+Design ONE pillar page plus 7 supporting cluster articles that together establish topical authority and interlink naturally.
+For each cluster, score ICE 1-10 for SEO ROI: impact (traffic/conversion potential), confidence (how sure it ranks), ease (how easy to produce/rank).
+Return ONLY JSON (no markdown, no backticks):
+{
+ "pillar": {"title":"<pillar page title>","keyword":"<head keyword>","intent":"informational|commercial|transactional"},
+ "clusters": [
+   {"title":"<article title>","keyword":"<target keyword>","intent":"informational|commercial|transactional","impact":<1-10>,"confidence":<1-10>,"ease":<1-10>,"angle":"<one line: what makes it rank / its purpose>"}
+ ]
+}
+Give exactly 7 clusters, keyword-led titles, specific to the topic. Keep "angle" to one short line.`;
+
+            try {
+                const raw = await callClaude([{ role: "user", content: instruction }]);
+                renderClusters(extractJson(raw), topic);
+            } catch (e) {
+                out.innerHTML = '<div class="alert alert-danger"><strong>Could not build the cluster map.</strong> ' +
+                    (e && e.message ? e.message : '') +
+                    '<br><br>🔒 This is a live demo. The AI tools switch on when the app is connected to an AI key — the full version generates a complete result right here.</div>';
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function intentBadge(intent) {
+            const t = (intent || '').toLowerCase();
+            if (t.includes('transac')) return '<span class="badge" style="background:#0a0f1f;">transactional</span>';
+            if (t.includes('commerc')) return '<span class="badge" style="background:#2563eb;">commercial</span>';
+            if (t.includes('navig')) return '<span class="badge badge-muted">navigational</span>';
+            return '<span class="badge" style="background:#3b82f6;">informational</span>';
+        }
+        function iceScore(c) {
+            const i = +c.impact || 0, cf = +c.confidence || 0, e = +c.ease || 0;
+            return i * cf * e; // canonical ICE = Impact × Confidence × Ease (1–1000)
+        }
+        function priorityTag(score) {
+            if (score >= 300) return '<span class="badge badge-success">P1 · build first</span>';
+            if (score >= 120) return '<span class="badge badge-warning">P2 · next</span>';
+            return '<span class="badge badge-muted">P3 · later</span>';
+        }
+
+        function renderClusters(data, topic) {
+            const out = document.getElementById('clusterOutput');
+            const pillar = data.pillar || { title: topic, keyword: topic, intent: 'informational' };
+            let clusters = (Array.isArray(data.clusters) ? data.clusters : []).map(c => ({ ...c, score: iceScore(c) }));
+            clusters.sort((a, b) => b.score - a.score);
+
+            // Radial map (hub + spokes), sized to container width
+            const mapId = 'cmap';
+            const nodes = clusters.map((c, idx) => {
+                const sizeClass = c.score >= 300 ? 'hi' : c.score >= 120 ? 'mid' : 'lo';
+                return { c, idx, sizeClass };
+            });
+
+            const tableRows = clusters.map((c, i) => `
+                <tr>
+                    <td><strong>#${i + 1}</strong></td>
+                    <td><strong>${esc(c.title)}</strong><br><small style="color:#888;">${esc(c.angle || '')}</small></td>
+                    <td>${esc(c.keyword || '')}</td>
+                    <td>${intentBadge(c.intent)}</td>
+                    <td style="text-align:center;"><strong style="font-size:16px; color:#2563eb;">${c.score}</strong><br><small style="color:#aaa;">I${c.impact}·C${c.confidence}·E${c.ease}</small></td>
+                    <td>${priorityTag(c.score)}</td>
+                    <td><button class="btn-ghost" style="padding:8px 12px;" onclick="briefFromKeyword('${escAttr(c.keyword || c.title)}')">Brief →</button></td>
+                </tr>`).join('');
+
+            out.innerHTML = `
+                <h3><span class="card-icon">🗺️</span> Topical Authority Map — “${esc(topic)}”</h3>
+                <div class="alert alert-info"><strong>Pillar page:</strong> ${esc(pillar.title)} ·
+                    <strong>head keyword:</strong> ${esc(pillar.keyword)} · ${intentBadge(pillar.intent)}</div>
+
+                <div id="${mapId}" class="cluster-map">
+                    <svg class="cluster-lines" preserveAspectRatio="none"></svg>
+                    <div class="cnode pillar" data-pillar="1">
+                        <span class="cnode-label">🏛️ PILLAR</span>
+                        <span class="cnode-title">${esc(pillar.keyword)}</span>
+                    </div>
+                    ${nodes.map(n => `
+                        <div class="cnode ${n.sizeClass}" data-i="${n.idx}" title="${escAttr(n.c.title)} — ICE ${n.c.score}">
+                            <span class="cnode-score">${n.c.score}</span>
+                            <span class="cnode-title">${esc(n.c.keyword || n.c.title)}</span>
+                        </div>`).join('')}
+                </div>
+                <p class="hint" style="text-align:center;">Lines = internal links from each cluster to the pillar. Node size = ICE priority. Solid blue = transactional/commercial intent.</p>
+
+                <p class="label" style="margin-top:18px;">Build order (sorted by ICE priority)</p>
+                <table>
+                    <thead><tr><th>#</th><th>Article</th><th>Keyword</th><th>Intent</th><th>ICE</th><th>Priority</th><th></th></tr></thead>
+                    <tbody>${tableRows}</tbody>
+                </table>
+                <p class="hint">Tip: publish the pillar first, then work P1 → P2 → P3. Link every cluster back to the pillar and to 1–2 sibling clusters.</p>
+            `;
+
+            requestAnimationFrame(() => layoutClusterMap(mapId, clusters.length));
+        }
+
+        function layoutClusterMap(mapId, count) {
+            const map = document.getElementById(mapId);
+            if (!map) return;
+            const w = map.clientWidth, h = map.clientHeight;
+            const cx = w / 2, cy = h / 2;
+            const radius = Math.min(w, h) / 2 - 70;
+            const pillar = map.querySelector('.cnode.pillar');
+            const svg = map.querySelector('.cluster-lines');
+            svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+            if (pillar) { pillar.style.left = cx + 'px'; pillar.style.top = cy + 'px'; }
+
+            const nodes = [...map.querySelectorAll('.cnode:not(.pillar)')];
+            let lines = '';
+            nodes.forEach((node, i) => {
+                const ang = (-90 + (360 / count) * i) * Math.PI / 180;
+                const x = cx + radius * Math.cos(ang);
+                const y = cy + radius * Math.sin(ang);
+                node.style.left = x + 'px';
+                node.style.top = y + 'px';
+                lines += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#c7d6f5" stroke-width="2"></line>`;
+            });
+            svg.innerHTML = lines;
+        }
+
+        // keep the radial map aligned on resize
+        window.addEventListener('resize', () => {
+            const map = document.getElementById('cmap');
+            if (map && map.offsetParent !== null) {
+                const n = map.querySelectorAll('.cnode:not(.pillar)').length;
+                layoutClusterMap('cmap', n);
+            }
+        });
+
+        /* ============ Content Brief Generator ============ */
+        async function runBrief() {
+            const btn = document.getElementById('briefBtn');
+            const out = document.getElementById('briefOutput');
+            const kw = document.getElementById('briefKeyword').value.trim();
+            const audience = document.getElementById('briefAudience').value.trim();
+
+            if (!kw) { alert('Enter a target keyword to brief.'); return; }
+
+            btn.disabled = true;
+            out.style.display = 'block';
+            out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            out.innerHTML = '<div style="text-align:center; padding:30px;"><span class="spinner"></span><p style="color:#999; margin-top:12px;">Writing the content brief…</p></div>';
+
+            const instruction =
+`You are an SEO content strategist. Create a content brief for a page targeting this keyword.
+Target keyword: "${kw}"
+Audience: ${audience || '(general)'}
+
+Return ONLY a JSON object (no markdown, no backticks):
+{
+ "intent": "<informational | commercial | transactional | navigational> + a few words",
+ "title_options": ["<compelling title ~55 chars>","<title>","<title>"],
+ "meta_description": "<140-160 char meta description>",
+ "suggested_word_count": "<range, e.g. 1500-2000>",
+ "outline": [{"h2":"<section heading>","points":["<point>","<point>"]}],
+ "entities": ["<term/entity to include>"],
+ "internal_links": ["<related topic to link to>"],
+ "faqs": ["<question people also ask>"]
+}
+Give 3 titles, 5-6 H2 sections (2-3 points each), 8 entities, 3 internal link ideas, and 3 FAQs. Keep each field short.`;
+
+            try {
+                const raw = await callClaude([{ role: "user", content: instruction }]);
+                renderBrief(extractJson(raw), kw);
+            } catch (e) {
+                out.innerHTML = '<div class="alert alert-danger"><strong>Could not generate the brief.</strong> ' +
+                    (e && e.message ? e.message : '') +
+                    '<br><br>🔒 This is a live demo. The AI tools switch on when the app is connected to an AI key — the full version generates a complete result right here.</div>';
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function renderBrief(b, kw) {
+            const out = document.getElementById('briefOutput');
+            const titles = Array.isArray(b.title_options) ? b.title_options : [];
+            const outline = Array.isArray(b.outline) ? b.outline : [];
+            const entities = Array.isArray(b.entities) ? b.entities : [];
+            const links = Array.isArray(b.internal_links) ? b.internal_links : [];
+            const faqs = Array.isArray(b.faqs) ? b.faqs : [];
+
+            const outlineHtml = outline.map(sec => `<div class="list-item">
+                <strong>H2: ${esc(sec.h2 || '')}</strong>
+                ${(sec.points || []).length ? '<ul style="margin:8px 0 0 18px; color:#555; font-size:14px;">' +
+                    (sec.points || []).map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>' : ''}
+            </div>`).join('');
+
+            out.innerHTML = `
+                <h3><span class="card-icon">📝</span> Content Brief — “${esc(kw)}”</h3>
+                <div class="alert alert-info"><strong>Search intent:</strong> ${esc(b.intent || '')} ·
+                    <strong>Target length:</strong> ${esc(b.suggested_word_count || '—')} words</div>
+
+                <p class="label" style="margin-top:16px;">Title options</p>
+                ${titles.map(t => '<div class="list-item">' + esc(t) + '</div>').join('') || '<p style="color:#999;">—</p>'}
+
+                <p class="label" style="margin-top:16px;">Meta description</p>
+                <div class="list-item">${esc(b.meta_description || '')}</div>
+
+                <p class="label" style="margin-top:16px;">Recommended outline</p>
+                ${outlineHtml || '<p style="color:#999;">—</p>'}
+
+                <div class="grid" style="margin-top:16px;">
+                    <div>
+                        <p class="label">Entities / terms to cover</p>
+                        <div class="feature-pills" style="margin-top:8px;">${entities.map(e => '<span>' + esc(e) + '</span>').join('') || '—'}</div>
+                    </div>
+                    <div>
+                        <p class="label">Internal links to add</p>
+                        <div class="feature-pills" style="margin-top:8px;">${links.map(l => '<span>🔗 ' + esc(l) + '</span>').join('') || '—'}</div>
+                    </div>
+                </div>
+
+                <p class="label" style="margin-top:16px;">FAQs to answer (great for featured snippets)</p>
+                ${faqs.map(q => '<div class="list-item">❓ ' + esc(q) + '</div>').join('') || '<p style="color:#999;">—</p>'}
+
+                <div class="input-group" style="margin-top:16px;">
+                    <button class="btn-ghost" onclick="copyBrief()">📋 Copy brief as text</button>
+                </div>
+                <textarea id="briefText" style="position:absolute; left:-9999px;">${esc(buildPlainBrief(b, kw))}</textarea>`;
+        }
+
+        function buildPlainBrief(b, kw) {
+            let t = 'CONTENT BRIEF: ' + kw + '\n\n';
+            t += 'Search intent: ' + (b.intent || '') + '\n';
+            t += 'Target length: ' + (b.suggested_word_count || '') + ' words\n\n';
+            t += 'TITLE OPTIONS:\n' + (b.title_options || []).map((x, i) => '  ' + (i + 1) + '. ' + x).join('\n') + '\n\n';
+            t += 'META DESCRIPTION:\n  ' + (b.meta_description || '') + '\n\n';
+            t += 'OUTLINE:\n' + (b.outline || []).map(s => '  H2: ' + (s.h2 || '') + '\n' +
+                (s.points || []).map(p => '     - ' + p).join('\n')).join('\n') + '\n\n';
+            t += 'ENTITIES: ' + (b.entities || []).join(', ') + '\n';
+            t += 'INTERNAL LINKS: ' + (b.internal_links || []).join(', ') + '\n';
+            t += 'FAQs:\n' + (b.faqs || []).map(q => '  - ' + q).join('\n') + '\n';
+            return t;
+        }
+
+        function copyBrief() {
+            const ta = document.getElementById('briefText');
+            ta.style.left = '0'; ta.select();
+            try { document.execCommand('copy'); alert('Brief copied to clipboard.'); }
+            catch (e) { alert('Select the text manually to copy.'); }
+            ta.style.left = '-9999px';
+        }
+
+        /* ============ SEO Audit Bot ============ */
+        let auditMode = 'html';
+
+        function setMode(mode, btn) {
+            auditMode = mode;
+            document.querySelectorAll('.seg button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('htmlInputWrap').style.display = mode === 'html' ? 'block' : 'none';
+            document.getElementById('urlInputWrap').style.display = mode === 'url' ? 'block' : 'none';
+        }
+
+        function loadSample() {
+            setMode('html', document.getElementById('modeHtml'));
+            document.getElementById('htmlInput').value =
+`<!DOCTYPE html>
+<html>
+<head>
+  <title>Shoes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+  <h1>Welcome</h1>
+  <h1>Our Store</h1>
+  <p>We sell shoes. Buy shoes today. Shoes are great.</p>
+  <img src="/banner.jpg">
+  <img src="/shoe1.jpg">
+  <a href="/cart">Click here</a>
+</body>
+</html>`;
+            document.getElementById('focusKeyword').value = 'running shoes';
+        }
+
+        function extractJson(text) {
+            let t = text.replace(/```json/gi, '').replace(/```/g, '').trim();
+            const start = t.indexOf('{');
+            const end = t.lastIndexOf('}');
+            if (start !== -1 && end !== -1 && end > start) t = t.slice(start, end + 1);
+            return JSON.parse(t);
+        }
+
+        async function runAudit() {
+            const btn = document.getElementById('auditBtn');
+            const out = document.getElementById('auditOutput');
+            const keyword = document.getElementById('focusKeyword').value.trim();
+
+            let source = '', useSearch = false;
+            if (auditMode === 'html') {
+                source = document.getElementById('htmlInput').value.trim();
+                if (!source) { alert('Paste your page HTML first, or click “Load sample page”.'); return; }
+                if (source.length > 12000) source = source.slice(0, 12000) + '\n<!-- (truncated for analysis) -->';
+            } else {
+                source = document.getElementById('urlInput').value.trim();
+                if (!source) { alert('Enter a URL to audit.'); return; }
+                useSearch = true;
+            }
+
+            btn.disabled = true;
+            out.style.display = 'block';
+            out.innerHTML = '<div style="text-align:center; padding:30px;"><span class="spinner"></span><p style="color:#999; margin-top:12px;">Auditing the page and writing fixes…</p></div>';
+
+            const instruction =
+`You are an expert technical SEO auditor. Analyze the ${auditMode === 'html' ? 'HTML below' : 'page at the URL below'} and report SEO problems.
+${keyword ? 'Target keyword to optimise for: "' + keyword + '".' : ''}
+Return ONLY a JSON object (no markdown, no backticks, no preamble) with this exact shape:
+{
+ "score": <0-100 integer>,
+ "summary": "<one sentence overall verdict>",
+ "issues": [
+   {
+     "severity": "critical" | "warning" | "passed",
+     "category": "<short label e.g. Title Tag>",
+     "error": "<what is wrong, or what is correct if passed — one sentence>",
+     "impact": "<why it matters for ranking — one sentence>",
+     "fix": "<the concrete fix, one or two sentences; include a code snippet if useful>"
+   }
+ ]
+}
+Cover the important factors you can judge: title tag, meta description, H1/heading hierarchy, image alt text, canonical, viewport/mobile, lang attribute, Open Graph/Twitter cards, Schema.org structured data, robots meta, internal/anchor links, keyword usage, and content depth. Order issues critical first, then warning, then passed. Keep every field short. Include at most 9 issues.
+
+${auditMode === 'html' ? 'HTML:\n' + source : 'URL: ' + source}`;
+
+            try {
+                const raw = await callClaude([{ role: "user", content: instruction }], useSearch);
+                const report = extractJson(raw);
+                renderReport(report);
+            } catch (e) {
+                out.innerHTML =
+                    '<div class="alert alert-danger"><strong>Could not generate the report.</strong> ' +
+                    (e && e.message ? e.message : '') +
+                    '<br><br>🔒 This is a live demo. The AI audit switches on when the app is connected to an AI key — '
+                    + 'the full version analyzes the page and lists every fix right here.</div>';
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+        }
+
+        function renderReport(r) {
+            const out = document.getElementById('auditOutput');
+            const issues = Array.isArray(r.issues) ? r.issues : [];
+            const order = { critical: 0, warning: 1, passed: 2 };
+            issues.sort((a, b) => (order[a.severity] ?? 3) - (order[b.severity] ?? 3));
+
+            const counts = { critical: 0, warning: 0, passed: 0 };
+            issues.forEach(i => { if (counts[i.severity] != null) counts[i.severity]++; });
+
+            const score = Math.max(0, Math.min(100, parseInt(r.score, 10) || 0));
+            const ring = 'conic-gradient(#2563eb 0%, #2563eb ' + score + '%, #e0e0e0 ' + score + '%, #e0e0e0 100%)';
+
+            const icon = { critical: '✗', warning: '⚠', passed: '✓' };
+            const issuesHtml = issues.map(i => {
+                const sev = ['critical', 'warning', 'passed'].includes(i.severity) ? i.severity : 'warning';
+                const fix = (i.fix || '').replace(/`([^`]+)`/g, '<code>$1</code>');
+                return `<div class="issue ${sev}">
+                    <div class="issue-head">
+                        <span class="badge badge-${sev === 'critical' ? 'danger' : sev === 'warning' ? 'warning' : 'success'}">${icon[sev]} ${sev}</span>
+                        <span class="issue-cat">${esc(i.category)}</span>
+                    </div>
+                    <p>${esc(i.error)}</p>
+                    ${i.impact ? `<p><span class="label">Why it matters:</span> ${esc(i.impact)}</p>` : ''}
+                    ${sev !== 'passed' && i.fix ? `<div class="fix"><span class="label">Fix:</span> ${fix}</div>` : ''}
+                </div>`;
+            }).join('');
+
+            out.innerHTML = `
+                <h3><span class="card-icon">📋</span> SEO Audit Report</h3>
+                <div class="audit-summary">
+                    <div class="score-circle" style="background:${ring};"><div class="inner">${score}</div></div>
+                    <div>
+                        <p style="font-size:16px; color:#333; line-height:1.5;">${esc(r.summary || 'Audit complete.')}</p>
+                        <div class="count-row">
+                            <div class="count-pill pill-critical"><span class="n">${counts.critical}</span><span class="l">Critical</span></div>
+                            <div class="count-pill pill-warning"><span class="n">${counts.warning}</span><span class="l">Warnings</span></div>
+                            <div class="count-pill pill-passed"><span class="n">${counts.passed}</span><span class="l">Passed</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top:8px;">${issuesHtml || '<p style="color:#999;">No issues returned.</p>'}</div>
+                <div style="margin-top:16px;">
+                    <button class="btn-ghost" onclick="copyReport()">📋 Copy report as text</button>
+                </div>
+                <textarea id="reportText" style="position:absolute; left:-9999px;">${esc(buildPlainReport(r, issues, score))}</textarea>
+            `;
+        }
+
+        function buildPlainReport(r, issues, score) {
+            let t = 'SEO AUDIT REPORT\nScore: ' + score + '/100\n' + (r.summary || '') + '\n\n';
+            issues.forEach((i, n) => {
+                t += (n + 1) + '. [' + (i.severity || '').toUpperCase() + '] ' + (i.category || '') + '\n';
+                t += '   Issue: ' + (i.error || '') + '\n';
+                if (i.impact) t += '   Why: ' + (i.impact) + '\n';
+                if (i.severity !== 'passed' && i.fix) t += '   Fix: ' + (i.fix) + '\n';
+                t += '\n';
+            });
+            return t;
+        }
+
+        function copyReport() {
+            const ta = document.getElementById('reportText');
+            ta.style.left = '0'; ta.select();
+            try { document.execCommand('copy'); alert('Report copied to clipboard.'); }
+            catch (e) { alert('Select the text manually to copy.'); }
+            ta.style.left = '-9999px';
+        }
+
+        /* ============ Auto-fix heading hierarchy ============ */
+        let lastFixedHtml = '';
+        let lastDownloadName = 'page-fixed.html';
+
+        async function runHeadingFix() {
+            const btn = document.getElementById('fixBtn');
+            const out = document.getElementById('fixOutput');
+
+            if (auditMode !== 'html') {
+                alert('Heading auto-fix needs the page HTML. Switch to “Paste HTML” mode and paste your source.');
+                return;
+            }
+            const source = document.getElementById('htmlInput').value.trim();
+            if (!source) { alert('Paste your page HTML first, or click “Load sample page”.'); return; }
+
+            const truncated = source.length > 12000;
+            const sendSource = truncated ? source.slice(0, 12000) : source;
+
+            btn.disabled = true;
+            out.style.display = 'block';
+            out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            out.innerHTML = '<div style="text-align:center; padding:30px;"><span class="spinner"></span><p style="color:#999; margin-top:12px;">Rebuilding the heading hierarchy…</p></div>';
+
+            const instruction =
+`You are an SEO expert fixing ONLY the HEADING HIERARCHY of an HTML page. Apply these rules:
+- Exactly one <h1> per page (the main topic). Demote any extra <h1> to <h2>.
+- No skipped levels: a heading level may only increase by one step (h1 -> h2 -> h3). Fix any jumps (e.g. h1 followed directly by h3).
+- If there is no <h1> but there is a top-level heading, promote the most appropriate heading to <h1>.
+- Do NOT change visible text, attributes, classes, or anything other than the heading tag level itself.
+Return ONLY a JSON object (no markdown, no backticks):
+{
+ "changed": true|false,
+ "summary": "<one sentence describing what changed, or why nothing changed>",
+ "edits": [
+   { "find": "<the exact heading element copied verbatim from the source, e.g. <h1>Our Store</h1>>",
+     "replace": "<the corrected element, e.g. <h2>Our Store</h2>>",
+     "reason": "<short reason>" }
+ ]
+}
+Each "find" MUST be copied verbatim from the HTML so it can be string-matched. List edits in document order.
+
+HTML:
+${sendSource}`;
+
+            try {
+                const raw = await callClaude([{ role: "user", content: instruction }]);
+                const result = extractJson(raw);
+                applyAndRenderFix(result, source, truncated);
+            } catch (e) {
+                out.innerHTML = '<div class="alert alert-danger"><strong>Could not generate the fix.</strong> ' +
+                    (e && e.message ? e.message : '') +
+                    '<br><br>🔒 This is a live demo. The AI tools switch on when the app is connected to an AI key — the full version generates a complete result right here.</div>';
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function applyAndRenderFix(result, original, truncated) {
+            const out = document.getElementById('fixOutput');
+            const edits = Array.isArray(result.edits) ? result.edits : [];
+
+            if (!result.changed || edits.length === 0) {
+                out.innerHTML = '<h3><span class="card-icon">🔧</span> Heading Hierarchy</h3>' +
+                    '<div class="alert alert-success"><strong>Looks good.</strong> ' +
+                    esc(result.summary || 'No heading hierarchy changes were needed.') + '</div>';
+                return;
+            }
+
+            let fixed = original;
+            const rows = edits.map(e => {
+                const find = e.find || '';
+                let applied = false;
+                if (find && fixed.indexOf(find) !== -1) {
+                    fixed = fixed.replace(find, e.replace || find);
+                    applied = true;
+                }
+                return { e, applied };
+            });
+            lastFixedHtml = fixed;
+            lastDownloadName = 'page-fixed-headings.html';
+
+            const appliedCount = rows.filter(r => r.applied).length;
+            const rowsHtml = rows.map(({ e, applied }) => `
+                <tr>
+                    <td><code>${esc(e.find)}</code></td>
+                    <td><code>${esc(e.replace)}</code></td>
+                    <td>${esc(e.reason || '')}</td>
+                    <td>${applied
+                        ? '<span class="badge badge-success">applied</span>'
+                        : '<span class="badge badge-muted">not found</span>'}</td>
+                </tr>`).join('');
+
+            out.innerHTML = `
+                <h3><span class="card-icon">🔧</span> Heading Hierarchy — Auto-Fixed</h3>
+                <div class="alert alert-success">${esc(result.summary || 'Heading hierarchy corrected.')}
+                    <br><strong>${appliedCount}</strong> of ${rows.length} change(s) applied to your HTML.</div>
+                <table>
+                    <thead><tr><th>Before</th><th>After</th><th>Reason</th><th>Status</th></tr></thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+                ${truncated ? '<p class="hint">Note: only the first part of a very large page was processed.</p>' : ''}
+                <p class="label" style="margin-top:16px;">Corrected HTML</p>
+                <code class="codeblock" style="max-height:300px; overflow:auto;">${esc(fixed)}</code>
+                <div class="input-group" style="margin-top:14px;">
+                    <button class="btn-ghost" onclick="copyFixed()">📋 Copy fixed HTML</button>
+                    <button class="btn-ghost" onclick="downloadFixed()">⬇️ Download fixed HTML</button>
+                    <button onclick="useFixedAsInput()">↺ Use fixed HTML &amp; re-audit</button>
+                </div>`;
+        }
+
+        function copyFixed() {
+            const ta = document.createElement('textarea');
+            ta.value = lastFixedHtml;
+            ta.style.position = 'fixed'; ta.style.left = '-9999px';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); alert('Fixed HTML copied to clipboard.'); }
+            catch (e) { alert('Copy failed — select the code block manually.'); }
+            document.body.removeChild(ta);
+        }
+
+        function downloadFixed() {
+            try {
+                const blob = new Blob([lastFixedHtml], { type: 'text/html' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = lastDownloadName || 'page-optimized.html';
+                document.body.appendChild(a); a.click();
+                document.body.removeChild(a); URL.revokeObjectURL(a.href);
+            } catch (e) { alert('Download blocked here — use “Copy fixed HTML” instead.'); }
+        }
+
+        function useFixedAsInput() {
+            document.getElementById('htmlInput').value = lastFixedHtml;
+            setMode('html', document.getElementById('modeHtml'));
+            document.getElementById('audit').scrollIntoView({ behavior: 'smooth' });
+            runAudit();
+        }
+
+        /* ============ Fully optimize page ============ */
+        async function runFullOptimize() {
+            const btn = document.getElementById('optimizeBtn');
+            const out = document.getElementById('optimizeOutput');
+            const keyword = document.getElementById('focusKeyword').value.trim();
+
+            if (auditMode !== 'html') {
+                alert('Full optimization needs the page HTML. Switch to “Paste HTML” mode and paste your source.');
+                return;
+            }
+            const source = document.getElementById('htmlInput').value.trim();
+            if (!source) { alert('Paste your page HTML first, or click “Load sample page”.'); return; }
+
+            const truncated = source.length > 12000;
+            const sendSource = truncated ? source.slice(0, 12000) : source;
+
+            btn.disabled = true;
+            out.style.display = 'block';
+            out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            out.innerHTML = '<div style="text-align:center; padding:30px;"><span class="spinner"></span><p style="color:#999; margin-top:12px;">Optimizing every SEO element…</p></div>';
+
+            const instruction =
+`You are an expert technical SEO engineer. Fully optimize the HTML page below for search engines.
+${keyword ? 'Target keyword: "' + keyword + '".' : 'Infer the page topic and optimise for it.'}
+Produce concrete edits that, applied in order, make the page SEO-complete. Address every item that applies:
+- Title tag: compelling, ~50-60 chars, includes the keyword (replace the existing <title>, or insert_head if none).
+- Meta description: 140-160 chars, includes keyword (insert_head, or replace if one exists).
+- <html> lang attribute: ensure present (replace the opening <html ...> tag).
+- Viewport meta: ensure present (insert_head if missing).
+- Canonical: add a self-referencing <link rel="canonical"> placeholder (insert_head).
+- Open Graph + Twitter Card: og:title, og:description, og:type, og:image placeholder, twitter:card (insert_head).
+- Heading hierarchy: exactly one H1, no skipped levels (replace edits).
+- Image alt text: add descriptive alt to <img> tags missing it (replace each <img> tag verbatim).
+- Robots meta: index,follow when appropriate (insert_head).
+- Anchor text: fix vague links like "click here" to be descriptive (replace).
+- Structured data: add a compact relevant Schema.org JSON-LD <script> (insert_head).
+Return ONLY a JSON object (no markdown, no backticks):
+{
+ "score_before": <0-100>,
+ "score_after": <0-100>,
+ "summary": "<one sentence>",
+ "edits": [
+   {"type":"replace","category":"Title","find":"<verbatim from source>","replace":"<new>","reason":"<short>"},
+   {"type":"insert_head","category":"Meta Description","html":"<tag/script to add to head>","reason":"<short>"}
+ ]
+}
+Rules: every "find" MUST be copied verbatim from the HTML. Use "insert_head" for anything added to the <head>. Keep snippets compact and reasons short. At most 13 edits.
+
+HTML:
+${sendSource}`;
+
+            try {
+                const raw = await callClaude([{ role: "user", content: instruction }]);
+                const result = extractJson(raw);
+                applyAndRenderOptimize(result, source, truncated);
+            } catch (e) {
+                out.innerHTML = '<div class="alert alert-danger"><strong>Could not optimize the page.</strong> ' +
+                    (e && e.message ? e.message : '') +
+                    '<br><br>🔒 This is a live demo. The AI tools switch on when the app is connected to an AI key — the full version generates a complete result right here. ' +
+                    'For very large pages the result can get cut off — try a smaller page or a key section.</div>';
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function insertIntoHead(doc, snippet) {
+            if (!snippet) return doc;
+            if (/<\/head>/i.test(doc)) return doc.replace(/<\/head>/i, snippet + '\n</head>');
+            if (/<head[^>]*>/i.test(doc)) return doc.replace(/<head[^>]*>/i, m => m + '\n' + snippet);
+            if (/<html[^>]*>/i.test(doc)) return doc.replace(/<html[^>]*>/i, m => m + '\n<head>\n' + snippet + '\n</head>');
+            return snippet + '\n' + doc;
+        }
+
+        function applyAndRenderOptimize(result, original, truncated) {
+            const out = document.getElementById('optimizeOutput');
+            const edits = Array.isArray(result.edits) ? result.edits : [];
+
+            if (edits.length === 0) {
+                out.innerHTML = '<h3><span class="card-icon">✨</span> Full Optimization</h3>' +
+                    '<div class="alert alert-success"><strong>Already in great shape.</strong> ' +
+                    esc(result.summary || 'No optimizations were needed.') + '</div>';
+                return;
+            }
+
+            let fixed = original;
+            const rows = edits.map(e => {
+                let applied = false;
+                if (e.type === 'insert_head') {
+                    const before = fixed;
+                    fixed = insertIntoHead(fixed, e.html || '');
+                    applied = fixed !== before;
+                } else {
+                    const find = e.find || '';
+                    if (find && fixed.indexOf(find) !== -1) {
+                        fixed = fixed.replace(find, e.replace || find);
+                        applied = true;
+                    }
+                }
+                return { e, applied };
+            });
+            lastFixedHtml = fixed;
+            lastDownloadName = 'page-seo-optimized.html';
+
+            const appliedCount = rows.filter(r => r.applied).length;
+            const before = Math.max(0, Math.min(100, parseInt(result.score_before, 10) || 0));
+            const after = Math.max(0, Math.min(100, parseInt(result.score_after, 10) || 0));
+
+            const rowsHtml = rows.map(({ e, applied }) => {
+                const beforeCell = e.type === 'insert_head' ? '<em style="color:#999;">— (missing)</em>' : '<code>' + esc(e.find) + '</code>';
+                const afterCell = e.type === 'insert_head' ? '<code>' + esc(e.html) + '</code>' : '<code>' + esc(e.replace) + '</code>';
+                return `<tr>
+                    <td><strong>${esc(e.category || '')}</strong></td>
+                    <td>${beforeCell}</td>
+                    <td>${afterCell}</td>
+                    <td>${esc(e.reason || '')}</td>
+                    <td>${applied ? '<span class="badge badge-success">applied</span>' : '<span class="badge badge-muted">skipped</span>'}</td>
+                </tr>`;
+            }).join('');
+
+            out.innerHTML = `
+                <h3><span class="card-icon">✨</span> Fully Optimized Page</h3>
+                <div class="audit-summary">
+                    <div style="display:flex; align-items:center; gap:14px; justify-content:center;">
+                        <div class="score-circle" style="width:90px; height:90px; font-size:22px; background:conic-gradient(#bbb 0%, #bbb ${before}%, #e0e0e0 ${before}%, #e0e0e0 100%);">
+                            <div class="inner" style="width:66px; height:66px; color:#888;">${before}</div>
+                        </div>
+                        <div style="font-size:26px; color:#2563eb;">➜</div>
+                        <div class="score-circle" style="width:110px; height:110px; font-size:28px; background:conic-gradient(#4caf50 0%, #4caf50 ${after}%, #e0e0e0 ${after}%, #e0e0e0 100%);">
+                            <div class="inner" style="width:82px; height:82px; color:#2e7d32;">${after}</div>
+                        </div>
+                    </div>
+                    <div>
+                        <p style="font-size:16px; color:#333; line-height:1.5;">${esc(result.summary || 'Page optimized.')}</p>
+                        <p style="color:#666; margin-top:8px;"><strong>${appliedCount}</strong> of ${rows.length} optimizations applied. Score before → after.</p>
+                    </div>
+                </div>
+                <table>
+                    <thead><tr><th>Element</th><th>Before</th><th>After</th><th>Reason</th><th>Status</th></tr></thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+                ${truncated ? '<p class="hint">Note: only the first part of a very large page was processed.</p>' : ''}
+                <p class="label" style="margin-top:16px;">Optimized HTML (copy this into your page)</p>
+                <code class="codeblock" style="max-height:340px; overflow:auto;">${esc(fixed)}</code>
+                <div class="input-group" style="margin-top:14px;">
+                    <button class="btn-ghost" onclick="copyFixed()">📋 Copy optimized HTML</button>
+                    <button class="btn-ghost" onclick="downloadFixed()">⬇️ Download optimized HTML</button>
+                    <button onclick="useFixedAsInput()">↺ Use optimized HTML &amp; re-audit</button>
+                </div>`;
+        }
+
+        /* ============ Charts ============ */
+        let trendChartInstance = null;
+
+        const trendCtx = document.getElementById('trendChart');
+        if (trendCtx) {
+            trendChartInstance = new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+                    datasets: [{ label: 'Traffic', data: [12000,13500,15000,14200,16800,18900,21200,24580,23100,22500,21800,24580],
+                        borderColor:'#2563eb', backgroundColor:'rgba(37,99,235,0.1)', tension:0.4, fill:true, borderWidth:3 }]
+                },
+                options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} },
+                    scales:{ y:{ beginAtZero:true, ticks:{ callback:v => v/1000 + 'k' } } } }
+            });
+        }
+
+        /* ============ Real AI chat ============ */
+        async function sendChat() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            const chatBox = document.getElementById('chatBox');
+
+            const userMsg = document.createElement('div');
+            userMsg.className = 'chat-message user';
+            userMsg.textContent = message;
+            chatBox.appendChild(userMsg);
+            input.value = '';
+
+            const botMsg = document.createElement('div');
+            botMsg.className = 'chat-message bot thinking';
+            botMsg.textContent = 'Thinking…';
+            chatBox.appendChild(botMsg);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            try {
+                const reply = await callClaude([{
+                    role: "user",
+                    content: "You are a concise, expert SEO consultant. Give practical, specific, actionable advice. Question: " + message
+                }]);
+                botMsg.classList.remove('thinking');
+                botMsg.textContent = reply || 'Sorry, I had trouble answering that.';
+            } catch (e) {
+                botMsg.classList.remove('thinking');
+                botMsg.textContent = '🔒 Live demo — the AI assistant switches on when the app is connected to an AI key.';
+            }
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function askQuestion(q) {
+            document.getElementById('chatInput').value = q;
+            sendChat();
+        }
+
+        /* ============ Placeholder analyzer (On-Page tab) ============ */
+        function analyzeOnPage() {
+            const u = document.getElementById('pageUrl').value;
+            if (!u) { alert('Please enter a URL to analyze'); return; }
+            alert('For a real on-page audit, use the “SEO Audit Bot” tab — paste this page\'s HTML and it will analyze it for you.');
+        }
+    </script>
+</body>
+</html>
